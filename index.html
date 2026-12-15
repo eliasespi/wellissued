@@ -13,18 +13,27 @@
 <link rel="canonical" href="https://wellissued.com/">
 <link rel="icon" href="assets/monogram.png" type="image/png">
 <link rel="preload" href="assets/wordmark.png" as="image">
+<style>
+/* Applied before any image can paint, including while the main CSS loads. */
+html.intro-lock #book-spread .page-photo,
+html.intro-lock #book-spread .page-social,
+html.intro-lock .book-arrow,
+html.intro-lock .book-controls{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
 <script>
 try {
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.classList.add("intro-pending");
-    setTimeout(() => document.documentElement.classList.remove("intro-pending"), 4000);
-  }
+  document.documentElement.classList.add("intro-lock","intro-pending");
+  // Only an emergency escape for a missing or failed script.
+  setTimeout(() => {
+    const root=document.documentElement;
+    if(!root.classList.contains("intro-managed"))root.classList.remove("intro-lock","intro-pending");
+  }, 18000);
 } catch (_) {}
 </script>
 <link rel="preload" href="assets/feed-hd/Dg6SI34Nf84.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="assets/feed/Dg5JaulxuTO.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="book-v5.css">
-<script src="book-v5.js" defer></script>
+<link rel="stylesheet" href="book-v6.css">
+<script src="book-v6.js" defer></script>
 </head>
 <body>
 <svg class="brand-marks" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
