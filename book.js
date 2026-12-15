@@ -33,7 +33,30 @@ function showBook(direction=0){
   for(const button of indexGrid.querySelectorAll("[data-jump]")){button.setAttribute("aria-current",String(posts.slice(start,start+2).some(p=>p.id===button.dataset.jump)));}
   for(const p of posts.slice(start+2,start+4)){const preload=new Image();preload.src=p.image;}
 }
-function turn(delta){const next=start+delta*2;if(next<0||next>=posts.length)return;start=next;showBook(delta);}
+function turn(delta){
+  const next=start+delta*2;
+  if(next<0||next>=posts.length||book.classList.contains("turning"))return;
+  const oldStart=start;
+  start=next;
+  if(motion.matches){showBook();return;}
+  book.classList.remove("opening");
+  showBook();
+  const stationarySide=delta>0?"left":"right";
+  const stationary=delta>0?posts[oldStart]:posts[oldStart+1];
+  const front=delta>0?posts[oldStart+1]:posts[oldStart];
+  const back=delta>0?posts[start]:posts[start+1];
+  const original=$(".page-"+stationarySide,spread);
+  original.replaceWith(makePage(stationary,stationarySide));
+  const leaf=element("div","turn-leaf"+(delta<0?" reverse":""));leaf.setAttribute("aria-hidden","true");
+  for(const [className,p] of [["leaf-front",front],["leaf-back",back]]){
+    const face=element("div",className);
+    if(p){const i=element("img");i.src=p.image;i.alt="";face.append(i);}
+    leaf.append(face);
+  }
+  book.classList.add("turning");book.append(leaf);
+  const finish=()=>{if(!leaf.isConnected)return;leaf.remove();book.classList.remove("turning");showBook();};
+  leaf.addEventListener("animationend",finish,{once:true});setTimeout(finish,760);
+}
 function renderIndex(){
   indexGrid.replaceChildren(...posts.map(p=>{const b=element("button","index-entry");b.type="button";b.dataset.jump=p.id;b.setAttribute("aria-label","Turn to "+p.alt);const i=element("img");i.src=p.image;i.alt=p.alt;i.loading="lazy";i.decoding="async";b.append(i);return b;}));
 }
