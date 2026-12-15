@@ -131,7 +131,7 @@ function settle(state,commit){
 function goTo(target,direction=Math.sign(target-start)){
   if(target<0||target>=posts.length)return;
   if(leafState){pendingTarget=target;pendingTurn=0;return;}
-  if(target===start)return;
+  if(target===start){applyWaitingFeed();return;}
   if(motion.matches){endOpening();start=target;showBook();return;}
   const state=beginTurn(target,direction);if(state)settle(state,true);
 }
@@ -143,6 +143,13 @@ function turn(delta){
 function renderIndex(){
   indexGrid.replaceChildren(...posts.map(p=>{const b=element("button","index-entry");b.type="button";b.dataset.jump=p.id;b.setAttribute("aria-label","Turn to "+p.alt);const i=imageOf(p);i.loading="lazy";b.append(i);return b;}));
 }
+function indexPosition(open){
+  if(open){
+    contents.scrollIntoView({block:"nearest",behavior:motion.matches?"auto":"smooth"});
+  }else if(window.scrollY>0){
+    window.scrollTo({top:0,behavior:motion.matches?"auto":"smooth"});
+  }
+}
 function setIndex(open,instant=false){
   const toggle=$("#index-toggle"),wasHidden=contents.hidden;
   const displayedHeight=wasHidden?0:contents.getBoundingClientRect().height;
@@ -152,7 +159,7 @@ function setIndex(open,instant=false){
   if(contentsAnimation){contentsAnimation.cancel();contentsAnimation=null;}
   toggle.setAttribute("aria-expanded",String(open));contents.inert=!open;
   if(instant||motion.matches||typeof contents.animate!=="function"){
-    contents.hidden=!open;contents.classList.remove("is-animating");return;
+    contents.hidden=!open;contents.classList.remove("is-animating");indexPosition(open);return;
   }
   if(open)contents.hidden=false;
   if(wasHidden&&!open)return;
@@ -165,7 +172,7 @@ function setIndex(open,instant=false){
   contentsAnimation=animation;
   animation.finished.then(()=>{
     if(contentsAnimation!==animation)return;
-    animation.cancel();contentsAnimation=null;contents.hidden=!open;contents.classList.remove("is-animating");
+    animation.cancel();contentsAnimation=null;contents.hidden=!open;contents.classList.remove("is-animating");indexPosition(open);
   }).catch(()=>{});
 }
 function openPost(id,trigger){
@@ -220,7 +227,7 @@ document.addEventListener("click",e=>{
   if(jump){
     const n=posts.findIndex(p=>p.id===jump.dataset.jump);if(n<0)return;
     setIndex(false);goTo(aligned(n));$("#index-toggle").focus({preventScroll:true});
-    if(book.getBoundingClientRect().top<0)book.scrollIntoView({block:"center",behavior:motion.matches?"auto":"smooth"});return;
+    return;
   }
   if(step&&reader.open){showReader(current+Number(step.dataset.step));return;}if(t.closest("[data-close]"))closeReader();
 });
